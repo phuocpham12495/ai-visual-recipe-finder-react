@@ -186,7 +186,6 @@ const RecipesPage = () => {
               <div style={{ flex: 1 }}>
                 <h3 style={{ margin: '0 0 0.25rem 0', fontSize: '1.2rem' }}>{recipe.name}</h3>
                 <p style={{ margin: 0, color: 'var(--text-light)', fontSize: '0.9rem' }}>{recipe.description || 'No description available.'}</p>
-                <small style={{ color: '#aaa', display: 'block', marginTop: '0.25rem' }}>ID: {recipe.id}</small>
               </div>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 <a 
