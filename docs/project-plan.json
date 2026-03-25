@@ -1,0 +1,44 @@
+{
+  "project": "AI Visual Recipe Finder",
+  "sprints": [
+    {
+      "name": "Sprint 1: Cốt lõi",
+      "status": "Hoàn thành",
+      "tasks": [
+        {"id": "T1", "title": "Khởi tạo Backend Express & SQLite", "priority": "P0"},
+        {"id": "T2", "title": "Tạo DB Schema và Seed Data", "priority": "P0"},
+        {"id": "T3", "title": "Khởi tạo Frontend Vite React", "priority": "P0"}
+      ]
+    },
+    {
+      "name": "Sprint 2: Tính năng AI",
+      "status": "Hoàn thành",
+      "tasks": [
+        {"id": "T4", "title": "Tích hợp Google Gemini genai SDK", "priority": "P0"},
+        {"id": "T5", "title": "Xây dựng tính năng upload ảnh dạng drag & drop", "priority": "P0"},
+        {"id": "T6", "title": "Logic Mapping nguyên liệu lấy từ AI ra công thức", "priority": "P1"}
+      ]
+    },
+    {
+      "name": "Sprint 3: UI/UX & Tài Liệu",
+      "status": "Hoàn thành",
+      "tasks": [
+        {"id": "T7", "title": "Xây dựng các giao diện Card và List chi tiết", "priority": "P1"},
+        {"id": "T8", "title": "Tối ưu React Router Page", "priority": "P1"},
+        {"id": "T9", "title": "Viết tài liệu tiếng Việt", "priority": "P2"}
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "R1",
+      "description": "Giá trị GEMINI_API_KEY không có mặt khi Production",
+      "mitigation": "Dùng biến môi trường Cloud và validate lúc chạy ứng dụng, nếu thiếu sẽ không render server hoặc fallback gracefully."
+    },
+    {
+      "id": "R2",
+      "description": "Ảnh có dung lượng quá lớn làm sập RAM backend",
+      "mitigation": "Cấu hình Multer chặn limit file > 5MB, Xoá file lập tức bằng fs.unlinkSync sau khi gửi cho AI thành công/thất bại."
+    }
+  ]
+}
