@@ -1,20 +1,27 @@
-# 06. Quản Lý Dự Án (Project Management Plan)
+# Kế hoạch Hoạt động & Quản lý Dự án
+Dự án: AI Visual Recipe Finder
 
-Tài liệu này tổng hợp lại file `project-plan.json` thành dạng dễ đọc cho con người.
+Dưới đây là tóm tắt lịch trình dựa theo độ ưu tiên (P) và sự kiện Sprint Agile.
 
-## 1. Phân Tích Tính Năng Theo Mức Ưu Tiên
-- **Ưu tiên P0 (Cốt lõi - Không thể thiếu):** Hệ thống API nhận diện AI, chức năng tải ảnh (Image Upload) và quản lý cơ sở dữ liệu lưu công thức (SQLite). 
-- **Ưu tiên P1 (UI Quan Trọng):** Cấu trúc React Component (`IdentifiedIngredients`, `RecipeSuggestions`, `RecipeCard`), và React Router. Hệ thống matching AI logic ra recipes.
-- **Ưu tiên P2 (Trải nghiệm - Nâng Cấp):** Responsive design trên điện thoại, document files bằng tiếng Việt, Loading Indicator.
+## Giai đoạn 1: Prototype (P0)
+- Thiết lập Backend cơ sở (Express + CORS).
+- Kết nối SQLite, gieo mầm dữ liệu (Seed Data) tối thiểu.
+- Tích hợp Google Gemini Text AI cơ bản chạy qua multer form upload.
 
-## 2. Phân Rã Nhiệm Vụ (Sprints)
-- **Sprint 1 (Hoàn thành):** Tạo nền móng kiến trúc Backend Express và Frontend Vite. Seed dữ liệu mẫu vào `.db`. 
-- **Sprint 2 (Hoàn thành):** Phát triển logic AI. Viết logic nhận diện Gemini và map nguyên liệu với danh sách công thức. Tách riêng các model SQLite.
-- **Sprint 3 (Hoàn thành):** Lắp ghép UI Frontend vào các endpoint Backend. Cấu trúc Component rõ ràng (Loading, Error riêng biệt) hiển thị UI mượt mà, viết đầy đủ Markdown document.
+## Giai đoạn 2: User Interface & MVP (P1)
+- Xây dựng layout React bằng `lucide-react`.
+- Trạng thái loading, Error UI Message.
+- Thực hiện Flow Nhận diện: Chụp màn hình -> Upload -> Trả kết quả công thức nấu ăn.
 
-## 3. Quản Lý Rủi Ro
-| Rủi ro (R) | Độ nguy hiểm | Giải pháp giảm thiểu |
-| ---------- | ----------- | -------------------- |
-| Thiếu cấu hình `GEMINI_API_KEY` | Cao | Hệ thống đã bắt `try-catch`, in Log Warning và trả `500` có báo lỗi rõ ràng nếu API Key bị bỏ quên, thay vì crash cục bộ Node.js (Uncaught Exception). |
-| Tràn RAM khi Upload file ảnh quá lớn | Cao | Multer lưu tạm file ra ổ địa (thư mục `/uploads`), hạn chế RAM buffer cấp phát quá mức. Xoá file lập tức sau khi gửi đi Google API thành công/thất bại để tránh đầy đĩa tĩnh. Giới hạn trên FE là 5MB chặn ngay từ client. |
-| SQL Injection | Trung bình | Sử dụng prepared statements (ký tự `?`) của thư viện báo `sqlite3` giúp sanitize câu lệnh. Hàm `.run` và `.get` đều bảo mật. |
+## Giai đoạn 3: Tính năng nâng cao AI và CRUD (P2)
+- Thay model Text sang bản `3.1-pro-preview`.
+- Tích hợp model Image `imagen-4.0-fast` làm ảnh Cover độc quyền.
+- API Quản lý CRUD ở cả trang Quản lý Admin.
+- Tích hợp Local Storage cho ảnh, ngăn chặn spam tài nguyên.
+
+## Giai đoạn 4: Tối ưu UI/UX & Refactor (P3)
+- Phân trang Recipes (Pagination) bằng thuật toán Frontend.
+- Nút Sinh hình ảnh AI thủ công (✨ Generate AI Image) cho các Recipe cũ.
+- Deep Cleanup Hook trên database (khi ấn Delete Recipe, server xóa bay rác ảnh Local để dọn dẹp dung lượng).
+
+*Chi tiết máy móc hơn nằm trong file JSON.*

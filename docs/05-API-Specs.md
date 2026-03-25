@@ -1,131 +1,46 @@
-# 05. Tài Liệu API (OpenAPI 3.0 Specs)
+# Chi tiết Đặc tả Các API (OpenAPI Specs)
+Dự án: AI Visual Recipe Finder
 
-Dự án cung cấp 2 RESTful API chính phục vụ cho Frontend.
+## Endpoint List
 
-```yaml
-openapi: 3.0.0
-info:
-  title: AI Visual Recipe Finder API
-  version: 1.0.0
-  description: API phục vụ chức năng tải ảnh nhận diện thành phần và tìm kiếm công thức món ăn.
-servers:
-  - url: http://localhost:3001/api
-    description: Development Server
+### 1. Phân tích nguyên liệu (AI)
+**`POST /api/upload-image`**
+- **Nhiệm vụ:** Nhận một hình ảnh, dùng Gemini nhận diện nguyên liệu, query CSDL xem có món ăn phù hợp không, nếu không thì tự sinh công thức.
+- **Payload:** `multipart/form-data` chứa `image` (tệp hình ảnh).
+- **Response `200`:**
+  ```json
+  {
+     "ingredients": ["apple", "milk", "sugar"],
+     "recipes": [
+        {
+          "name": "Apple Smoothie",
+          "description": "Sweet drink",
+          "instructions": "Blend all...",
+          "image_url": "/uploads/recipe_1.jpg",
+          "match_count": 3
+        }
+     ]
+  }
+  ```
 
-paths:
-  /upload-image:
-    post:
-      summary: Upload ảnh nguyên liệu và nhận về danh sách nguyên liệu và công thức.
-      tags:
-        - Image Processing
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                image:
-                  type: string
-                  format: binary
-                  description: File ảnh tải lên (JPG, PNG, WEBP). Giới hạn 5MB.
-      responses:
-        '200':
-          description: Phân tích hình ảnh thành công
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                    example: true
-                  identifiedIngredients:
-                    type: array
-                    items:
-                      type: string
-                    example: ["egg", "tomato"]
-                  suggestedRecipes:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/RecipeSummary'
-        '400':
-          description: Request không hợp lệ (Không có ảnh, định dạng sai).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Lỗi máy chủ (Chưa gắn GEMINI_API_KEY hoặc lỗi DB).
+### 2. Sinh ảnh bằng AI (Manual)
+**`POST /api/generate-image`**
+- **Nhiệm vụ:** Sinh ảnh cho công thức nấu ăn cụ thể dựa vào tên món.
+- **Payload:** `application/json`
+  ```json
+  { "prompt": "Phở Bò" }
+  ```
+- **Response `200`:**
+  ```json
+  { "imageUrl": "http://localhost:3001/uploads/manual_123.jpg" }
+  ```
 
-  /recipes/{id}:
-    get:
-      summary: Lấy chi tiết một công thức cụ thể.
-      tags:
-        - Recipes
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-          description: ID của công thức. VD: 'R1'
-      responses:
-        '200':
-          description: Trả về chi tiết công thức.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RecipeDetail'
-        '404':
-          description: Không tìm thấy công thức với ID tương ứng.
+### 3. Các API Quản lý (CRUD)
+- **`GET /api/recipes`**: Lấy danh sách toàn bộ công thức mới nhất. (Response Array objects).
+- **`POST /api/recipes`**: Thêm mới một công thức (Yêu cầu `name`, `description`, `instructions`, `image_url`).
+- **`PUT /api/recipes/:id`**: Cập nhật công thức theo ID.
+- **`DELETE /api/recipes/:id`**: Xóa công thức. Tự động kiểm tra file local tại `/uploads/` và unlink file ảnh nếu có. Trả về `{ "success": true }`.
 
-components:
-  schemas:
-    RecipeSummary:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        image_url:
-          type: string
-        match_count:
-          type: integer
-          description: Số lượng nguyên liệu trùng khớp
-
-    RecipeDetail:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        description:
-          type: string
-        instructions:
-          type: array
-          items:
-            type: string
-        image_url:
-          type: string
-        ingredients:
-          type: array
-          items:
-            type: object
-            properties:
-              name:
-                type: string
-              quantity:
-                type: string
-              unit:
-                type: string
-
-    ErrorResponse:
-      type: object
-      properties:
-        error:
-          type: string
-          example: "No image provided or invalid format."
-```
+### 4. Mã lỗi phổ biến
+- **`400 Bad Request`**: Dữ liệu gửi lên không đúng định dạng.
+- **`500 Internal Server Error`**: Lỗi khi Gemini quá tải hoặc Server dính ngoại lệ trong xử lý File. Mọi tiến trình WriteFile được bọc trong trycatch chặn sập Server.

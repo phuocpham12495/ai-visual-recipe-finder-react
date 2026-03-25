@@ -1,21 +1,18 @@
-# 08. Tiến Trình Học Tập (Educational Progress)
+# Nhật Ký Tiến Độ Và Gap Kiến Thức Học Tập
+Dự án: AI Visual Recipe Finder
 
-Tài liệu này tổng hợp lại file `learning-progress.json` thành dạng dễ đọc cho con người.
+## 1. Thành Tựu Giải Thoát
+Học viên đã trải nghiệm thực tế cảm giác "ghép Lego" trong phát triển Fullstack:
+Từ Client UI (React) -> Gửi Form Data -> Multer bắt Data -> Gửi Google Server qua SDK AI -> Decode Payload (JSON & Base64) -> Chép File System -> SQLite Data persistence -> Trả lại Client (Fetch).
 
-## 1. Mức Độ Hoàn Thành
-- **Tiến độ dự án:** `100%` (Đã hoàn thiện Core Features: Upload ảnh, Phân tích ảnh với Gemini, Mapping vào SQLite, Hiển thị ra React UI).
+Đây là một vòng cung hoàn chỉnh tuyệt đối và bao quát toàn diện sự vận hành của một Data-driven Web Application lai AI.
 
-## 2. Các Khái Niệm Đã Minh Hoạ (Concepts Illustrated)
-- **Tư duy Kiến trúc Web Hiện Đại:** Chia rẽ Frontend (Vite/React) và Backend (Node/Express).
-- **Tích hợp AI (Generative AI):** Ứng dụng mô hình nền tảng (`@google/genai`) thay vì tự train model nhận diện bằng YOLO/ResNet. Hiểu cách Prompting để ép AI trả ra String có cấu trúc (comma separated text) thay vì text lan man.
-- **SQL Nâng Cao:** Sử dụng `JOIN` nhiều bảng (tables) và `GROUP BY` để đếm số lượng bản ghi nguyên liệu trùng khớp.
-- **Micro-interactions:** Kéo thả ảnh (Drag & Drop), Upload File Multipart Form Data qua AJAX (`axios`).
+## 2. Khoảng trống cần bồi lắp (Knowledge Gap)
+- Giới hạn hiện tại: Form chỉ có phân quyền hời hợt, tức là CỨ AI VÀO được trang thì cũng rảnh tay Xóa/Sửa được món ăn.
+- Lời giải: Học viên cần học cách thiết lập **Authentication** cơ bản bằng `jsonwebtoken` (JWT) ở Backend và lưu Token qua localStorage ở Frontend.
 
-## 3. Khoảng Trống Kiến Thức (Knowledge Gaps)
-- **State Management nâng cao:** Do app MVP chỉ có 2 trang nên chỉ dùng `[useState, useEffect]`. Sau này app phình to cần học Redux/Zustand.
-- **Testing Thực Tế:** Ứng dụng chưa có TDD (Test Driven Development). Mới chỉ xây dựng QA Plan chứ chưa viết Script Jest.
+- Giới hạn hiện tại: Gọi API AI rất chậm và người dùng phải "nhìn vòng xoay Loading mòn mỏi".
+- Lời giải: Hiểu biết về WebSockets (`socket.io`) hoặc Server-sent Events (SSE). Server khi nhận ảnh sẽ trả lời Client 200 OK ngay, sau đó chạy ngầm AI process. Bao giờ AI làm xong bắn tin nhắn Socket lên để Frontend lật UI (Luồng hướng sự kiện).
 
-## 4. Bài Tập Gợi Ý Tiếp Theo (Next Steps)
-1.  **Phân Quyền:** Triển khai Đăng Nhập / Đăng Ký (JWT hoặc Supabase).
-2.  **Đóng Tranh Gói:** Viết `Dockerfile` và `docker-compose.yml` để nhúng toàn bộ React, Node, SQLite vào 1 thao tác khởi tạo `docker-compose up`.
-3.  **Thay thế SQLite bằng PostgreSQL:** Nhằm đáp ứng nhiều CCU hơn.
+## 3. Kiến Nghị Chặng Sau
+Hãy biến Recipe Finder này thành một bản MVP hoàn chỉnh hơn bằng cách bổ sung một **Social Login** (Đăng nhập bằng Google) sử dụng Supabase! Lúc đó từng User sẽ chỉ thấy Recipe của cá nhân mình.

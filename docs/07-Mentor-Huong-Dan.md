@@ -1,72 +1,17 @@
-# 07. Hướng Dẫn Kỹ Thuật (Senior Dev Mentorship)
+# Hướng dẫn Kỹ thuật từ Senior
+Dự án: AI Visual Recipe Finder
 
-Tài liệu này dùng để giới thiệu (on-board) các lập trình viên mới vào cấu trúc code của dự án. 
+## 1. Điểm Khởi Đầu (Entry Point)
+Ứng dụng chia làm 2 mảnh ghép độc lập.
+- Backend: `server.js` lắng nghe cấu hình express và import API logic trực tiếp tại `routes.js`.
+- Frontend: `src/main.jsx` render App shell và CSS toàn cục trong khi `App.jsx` lo việc routing (Header, chuyển tab bằng hook đơn giản).
 
-## 1. Điểm Vào (Entry Point) & Cây Component (React)
+## 2. Quản Lý State & Data Caching
+Ứng dụng không sử dụng Redux hay Zustand vì quy mô state chia sẻ không cao. Thay vào đó, state được lưu cục bộ trên giao diện `RecipesPage` (danh sách công thức, mode mở Form).
+- Tính năng **Pagination (Phân trang Frontend)** là một điểm thú vị: Data chỉ được `fetch()` đúng 1 lần với Array khổng lồ. Việc hiển thị sẽ dùng `Array.slice()` để mổ array ra và chỉ render những mảng cần thiết, tiết kiệm số lần gọi API một cách chóng mặt so với Pagination qua SQL `LIMIT/OFFSET`.
 
-Tất cả bắt đầu từ `src/main.jsx`, nơi khởi tạo thư viện React `createRoot`. Chúng được bọc vào `<App />`.
+## 3. Các Luồng Bất Đồng Bộ Điển Hình (Async/Await)
+Vấn đề lớn nhất của thao tác AI đó chính là **Race Condition** và **Timeout**. Bằng cách bọc Call của `GoogleGenAI` trong Try-Catch và để `await`, luồng Express đứng chờ 1 lúc đến khi HTTP Response từ Google gửi lại và decode Base64 File System một cách đồng bộ (`fs.writeFileSync`).
 
-`App.jsx` đại diện cho Router trung tâm:
-```jsx
-function App() {
-  return (
-    <Router>
-       {/* Layout Navbar / Header */}
-       <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/recipes/:id" element={<RecipeDetailPage />} />
-       </Routes>
-    </Router>
-  )
-}
-```
-
-Các Component con (trong `HomePage.jsx`):
-1. `<ImageUploadComponent />`: Quản lý Drag & drop qua `useRef` và HTML `input type="file"`. Trả ra ảnh thông qua Callback `onFileSelect`.
-2. `<IdentifiedIngredientsList />`: Component tĩnh, nhận mảng `props.ingredients` và map HTML ra danh sách thẻ tag.
-3. `<RecipeSuggestionsList />`: Quản lý hiển thị Grid, map `<RecipeCard />` ở trong.
-4. `<LoadingIndicator />`: Component hiển thị tiến trình đang tải dạng Spinner sinh động.
-5. `<ErrorMessage />`: Component tĩnh để hiển thị thông báo lỗi thân thiện với người dùng.
-
-## 2. Quản Lý State (State Management)
-Chúng ta cố tình sử dụng `useState` thay vì các giải pháp phức tạp cho một Scope nhỏ:
-
-Mẫu quản lý API thông qua Loading/Data/Error trong `HomePage.jsx`:
-```javascript
-  const [isLoading, setIsLoading] = useState(false);
-  const [identifiedIngredients, setIdentifiedIngredients] = useState([]);
-  const [error, setError] = useState('');
-
-  const handleUpload = async () => {
-    setIsLoading(true); // 1. Bật Trạng thái Loading
-    setError('');       // 2. Clear lỗi cũ
-    
-    try {
-      // 3. Gọi server Fetch Data
-      const response = await axios.post(...); 
-      setIdentifiedIngredients(response.data); // 4. Gán Data
-    } catch (err) {
-      setError(err.message); // 5. Nếu hỏng, gán state Lỗi
-    } finally {
-      setIsLoading(false); // 6. Chắc chắn tắt Loading ở cả try lẫn catch.
-    }
-  }
-```
-
-## 3. Kiến Trúc Backend và Tương Tác
-Dự án sử dụng SQLite file (`recipes.db`). Trong `backend/database.js`, chúng minh hoạ việc kiểm tra nếu DB trống thì **tự động chèn (seed)** các dữ liệu món ăn cơ bản "Fried Eggs", "Tomato Soup",...
-
-Node.js Backend sử dụng mô hình MVC tối giản:
-- **Routes (`routes.js`)**: Điều phối yêu cầù từ User. Route `/upload-image` gọi Multer Midleware để trích xuất ảnh, sau đó...
-- **Controller/Logic**: Chạy Gemini AI để text-out ra mảng nguyên liệu (`['egg','tomato']`).
-- **Database Query**: Mapping Text từ AI vào SQLite qua hàm `JOIN` để đếm số lượng nguyên liệu (`match_count`):
-```sql
-SELECT r.id, r.name, r.image_url, COUNT(ri.ingredient_id) as match_count
-FROM recipes r
-JOIN recipe_ingredients ri ON r.id = ri.recipe_id
-JOIN ingredients i ON ri.ingredient_id = i.id
-WHERE LOWER(i.name) IN (?, ?)
-GROUP BY r.id
-ORDER BY match_count DESC
-```
-Đây là **thuật toán đối soát nguyên liệu mấu chốt** trong code backend của chúng ta. 
+## 4. Bảo mật và Thói quen xấu cần tránh
+Việc ném thẳng Base64 vào chuỗi JSON để Database (kể cả NoSQL hay SQL) hấp thụ là hành động tự sát về băng thông. Luôn parse ra File Vật Lý và lưu URL vào DB, như cách mà chúng ta đã tái cấu trúc ở giai đoạn P3! Dữ liệu DB sẽ tinh khiết nhẹ nhàng.

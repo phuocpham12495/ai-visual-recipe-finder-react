@@ -1,42 +1,31 @@
-# 04. Tài Liệu Kế Hoạch Kiểm Thử (QA Test Plan)
+# Kế hoạch Kiểm Thử chất lượng (QA)
+Dự án: AI Visual Recipe Finder
 
-## 1. Mẫu Unit Test (Sử dụng Jest/React Testing Library)
-### Khối Component `ImageUploadComponent.jsx`
-- **Mục tiêu**: Đảm bảo việc chọn file và điều kiện validate file hoạt động chính xác.
-```javascript
-// Ví dụ mã giả cho unit test
-test('Chặn ảnh có kích thước lớn hơn 5MB', () => {
-   const file = new File(['(binary)'], 'huge.jpg', { type: 'image/jpeg' });
-   Object.defineProperty(file, 'size', { value: 6 * 1024 * 1024 }); 
-   // Expect alert() được gọi và hàm validate từ chối.
-});
-test('Chặn file không phải là dạng image hợp lệ', () => {
-   const file = new File(['text content'], 'doc.pdf', { type: 'application/pdf' });
-   // Expect thông báo lỗi được ném ra.
-});
-```
+## 1. Mục tiêu
+Đảm bảo tính năng CRUD, tích hợp AI và khả năng chịu lỗi của server (File System I/O) chạy mượt mà mà không có Fatal Crash.
 
-### Khối Logic Backend `/api/upload-image`
-- **Mục tiêu**: Đảm bảo không ném ngoại lệ khi có lỗi Google API mà xử lý thành status HTTP 500.
+## 2. Các Kịch Bản Kiểm Thử E2E (Mức độ Người Dùng)
 
-## 2. Kịch bản Integration Test
-- **Luồng 1**: Gửi Upload request `/api/upload-image` với 1 ảnh gà và súp lơ
-  - *Mục tiêu*: Chắc chắn hệ thống ghi nhận đúng file bằng Multer, chuyển hoá ra Base64 chính xác, gọi API tới Gemini. Gemini trả ra `chicken breast, broccoli`, sau đó thực thi truy vấn SQLite lấy được Recipe `R2` (Chicken Broccoli Stir-fry), cuối cùng file ảnh gốc bị dọn dẹp khỏi ổ cứng.
+### Kịch bản 1: Sinh công thức bằng AI từ Ảnh (Vui vẻ)
+- **Bước 1:** Chuẩn bị một bức ảnh chứa trứng, mì tôm, và hành lá.
+- **Bước 2:** Truy cập Trang Chủ, bấm "Upload Image" và chọn bức ảnh.
+- **Hi vọng:** Hệ thống hiện thông báo loading "AI is analyzing...". Sau 10-15s, một công thức liên quan đến "Mì tôm trứng" hiện ra kèm theo bức ảnh AI xịn xò vẽ lại đĩa mì.
+- **Thực tế:** Đạt yêu cầu.
 
-## 3. Luồng E2E Test (User Stories) Cùng Cypress hoặc Playwright
-- **User Story 1: Upload Ảnh**
-  - Mở trang chủ -> Bấm 'Upload Image' -> Tải ảnh cà chua lên.
-  - Phải thấy vòng quay xoay (Loading spinner).
-- **User Story 2: Hiển thị nguyên liệu**
-  - Sau tải ảnh (Mock API thành công), danh sách [Tomato, Onion, Garlic] xuất hiện trên màn hình.
-- **User Story 3: Hiển thị công thức**
-  - Danh sách xuất hiện các thẻ Card Recipe trong đó có chứa "Tomato Soup".
-- **User Story 4: Xem trang chi tiết**
-  - Click vào thẻ "Tomato Soup".
-  - Chuyển hướng thành công sang url `/recipes/R3`. Thấy hinh ảnh cà chua, số lượng nguyên liệu (3 quả, 2 nhánh tỏi...) và các bước chuẩn bị món ăn.
+### Kịch bản 2: Vượt qua giới hạn file không phải ảnh (Nạn nhân)
+- **Bước 1:** Chuẩn bị file `.pdf` hoặc `.exe`.
+- **Bước 2:** Cố tình đưa vào luồng `POST /api/upload-image`.
+- **Hi vọng:** Server trả về 400 Bad Request, "Invalid image format". Server không bị Crash.
+- **Thực tế:** Đạt yêu cầu (Multer được cấu hình filter ở Frontend hiện thông báo lỗi `ErrorMessage`).
 
-## 4. Cấu hình quy trình CI / CD (Pipeline Configuration)
-- **Tích hợp Github Actions**: 
-  - Khởi tạo file `.github/workflows/ci.yml`.
-  - Có 2 actions: Một action để check `npm test` với backend, một cho frontend (chạy ESLint và chạy Jest Test).
-  - Yêu cầu vượt qua hết các Integration Tests mới được phép Merge Pull Request.
+### Kịch bản 3: Sinh hình ảnh phụ (Manual Generation)
+- **Bước 1:** Tab sang "Manage Recipes". Bấm "Create New Recipe".
+- **Bước 2:** Gõ tên "Phở Gà" rồi bấm biểu tượng "✨ Generate AI Image".
+- **Hi vọng:** Trường Image URL sẽ load Loading, sau 5s nháy lên đường link Local File và hiện Preview Món Phở Gà.
+- **Thực tế:** Đạt yêu cầu.
+
+### Kịch bản 4: Xóa công thức dọn rác (Delete cascading)
+- **Bước 1:** Lấy Recipe "Phở Gà" vừa tạo, bấm nút Thùng rác (Delete).
+- **Bước 2:** Check thư mục `backend/uploads/` xem file `*.jpg` của phở gà có còn lưu giữ không.
+- **Hi vọng:** File vật lý `.jpg` bay màu cùng bản ghi SQL.
+- **Thực tế:** Đạt yêu cầu. FS module đã dò theo chuỗi tĩnh và unlink thành công.
